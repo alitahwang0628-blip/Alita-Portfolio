@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alita's Portfolio.exe</title>
+<style>
+:root{
+  --win-bg:#c0c0c0;--win-light:#fff;--win-dark:#808080;--win-black:#000;
+  --title-blue:linear-gradient(90deg,#000080,#1084d0);
+  --nav-me:#00008b;--nav-other:#e6e6e6;--nav-other-text:#999;--nav-selected:#c05000;--sel-blue:#1a73e8;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;font-family:'Tahoma','MS Sans Serif',sans-serif;font-size:14px;color:#000;}
+
+body{background-color:#d4d4d4;background-image:
+  radial-gradient(circle at 20% 80%,rgba(255,0,255,.15) 0,transparent 50%),
+  radial-gradient(circle at 80% 20%,rgba(0,255,255,.15) 0,transparent 50%),
+  linear-gradient(rgba(0,0,0,.05) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px);
+  background-size:100% 100%,100% 100%,40px 40px,40px 40px;}
+
+.star{position:fixed;color:#fff;text-shadow:0 0 5px #fff,0 0 10px #ff00ff;animation:twinkle 2s infinite alternate;pointer-events:none;z-index:5;}
+@keyframes twinkle{0%{opacity:.3;transform:scale(.8);}100%{opacity:1;transform:scale(1.2);}}
+.startup-screen{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#000;animation:startup-screen 3.8s linear forwards;}
+.startup-name{color:#fff;font-family:Arial,Helvetica,sans-serif;font-size:76px;font-weight:700;line-height:1.02;text-align:center;opacity:0;animation:startup-name 3.8s linear forwards;}
+@keyframes startup-screen{0%,85%{opacity:1;visibility:visible;}100%{opacity:0;visibility:hidden;}}
+@keyframes startup-name{0%,26.4%{opacity:0;transform:translateY(5px);}33%,85%{opacity:1;transform:translateY(0);}100%{opacity:0;transform:translateY(-3px);}}
+
+.fixed-window{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:90%;max-width:850px;height:85vh;
+  display:flex;flex-direction:column;background:var(--win-bg);border:2px solid;
+  border-color:var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);box-shadow:2px 2px 0 0 var(--win-black);z-index:10;
+  transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fixed-window.fullscreen{
+  width:100vw;height:100vh;top:0;left:0;transform:translate(0,0);max-width:none;
+  border:none;box-shadow:none;border-radius:0;background:transparent;
+}
+.fixed-window.fullscreen .menu-bar,
+.fixed-window.fullscreen .status-bar,
+.fixed-window.fullscreen .title-bar{display:none !important;}
+
+.window-body{flex:1;background:#fff;margin:6px;border:2px solid;border-color:var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);overflow-y:auto;scroll-behavior:smooth;}
+.fixed-window.fullscreen .window-body{margin:0;border:none;background:transparent;}
+
+.title-bar{background:var(--title-blue);color:#fff;padding:4px 6px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;font-size:13px;}
+.title-bar-controls button{width:16px;height:14px;background:var(--win-bg);border:1px solid;border-color:var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);font-size:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-left:2px;}
+.menu-bar{background:var(--win-bg);padding:3px 6px;border-bottom:1px solid var(--win-dark);font-size:12px;}
+.menu-bar span{margin-right:15px;cursor:pointer;}.menu-bar span:hover{text-decoration:underline;}
+
+.status-bar{background:var(--win-bg);border-top:1px solid var(--win-dark);padding:3px 8px;font-size:11px;display:flex;justify-content:space-between;color:#333;}
+.status-bar-field{border:1px solid;border-color:var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);padding:1px 8px;}
+
+.deco-note{position:fixed;z-index:20;background:#ece9d8;border:2px solid;border-color:var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);box-shadow:2px 2px 0 var(--win-black);padding:6px 12px;font-size:11px;font-weight:bold;color:#000080;pointer-events:none;transition:opacity .4s;}
+.deco-top-left{top:30px;left:30px;transform:rotate(-2deg);}
+.deco-bottom-left{bottom:30px;left:30px;transform:rotate(1deg);}
+.deco-bottom-right{bottom:30px;right:30px;transform:rotate(-1deg);}
+.deco-note.hidden{opacity:0;}
+.me-photo{position:absolute;z-index:20;bottom:-24px;left:-32px;width:170px;height:170px;object-fit:contain;pointer-events:none;transform:rotate(var(--me-tilt,7deg));filter:drop-shadow(0 5px 5px rgba(0,0,0,.2));transition:opacity .25s,transform .25s;}
+.me-photo.hidden{opacity:0;}
+
+.content-section{padding:40px;border-bottom:2px groove #ccc;min-height:60vh;background:#fff;}
+.content-section:last-child{border-bottom:none;}
+.section-icon{font-size:32px;margin-bottom:10px;display:block;}
+h1{font-size:28px;margin-bottom:10px;font-family:'Times New Roman',serif;color:#000080;}
+h2{font-size:18px;margin-bottom:15px;border-bottom:1px dashed #999;padding-bottom:5px;display:inline-block;}
+h3{font-size:15px;margin-bottom:8px;font-weight:bold;}
+p,li{font-size:14px;line-height:1.6;margin-bottom:10px;}
+ul{padding-left:20px;list-style-type:square;}
+.highlight{font-weight:bold;color:#000080;background:#ffffcc;padding:0 4px;}
+
+/* Resume 按鈕樣式 */
+.resume-btn{
+  display:block;width:200px;margin:30px auto;
+  background:var(--win-bg);border:2px solid;border-color:var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
+  padding:10px;text-align:center;font-weight:bold;font-size:16px;cursor:pointer;box-shadow:2px 2px 0 #000;
+  text-decoration:none;color:#000;font-family:inherit;
+}
+.resume-btn:active{border-color:var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);transform:translate(1px,1px);box-shadow:1px 1px 0 #000;}
+.resume-btn:hover{background:#dcdcdc;}
+
+.desktop-section{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(140px,auto));align-content:start;gap:22px 18px;width:100%;min-height:100vh;padding:30px 24px 150px;overflow:visible;
+  background:url("./background.png") center center / cover no-repeat;
+}
+.desktop-section::after{content:none;}
+
+.file-icon{position:relative;width:min(100%,150px);min-width:0;display:flex;flex-direction:column;align-items:center;cursor:pointer;user-select:none;z-index:2;}
+.file-icon .icon-wrap{width:54px;height:62px;display:flex;align-items:center;justify-content:center;font-size:40px;border:1px solid transparent;border-radius:6px;filter:drop-shadow(2px 2px 2px rgba(0,0,0,.35));transition:all .15s;}
+.file-icon .name{margin-top:6px;font-size:12px;font-weight:bold;color:#fff;text-align:center;line-height:1.25;text-shadow:1px 1px 2px rgba(0,0,0,.7);padding:2px 6px;border-radius:4px;}
+.file-icon.selected .icon-wrap{border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.22);}
+.file-icon.selected .name{background:var(--sel-blue);color:#fff;text-shadow:none;}
+.file-icon:hover .icon-wrap{background:rgba(255,255,255,.12);}
+.file-icon.hide{display:none;}
+.desktop-section > .file-icon:nth-child(1){grid-column:1;grid-row:1;justify-self:start;align-self:start;transform:rotate(-1.5deg);}
+.desktop-section > .file-icon:nth-child(2){grid-column:3;grid-row:2;justify-self:center;align-self:end;transform:rotate(1deg);}
+.desktop-section > .file-icon:nth-child(3){grid-column:4;grid-row:1;justify-self:end;align-self:center;transform:rotate(-1deg);}
+.desktop-section > .file-icon:nth-child(4){grid-column:2;grid-row:3;justify-self:center;align-self:start;transform:rotate(1.5deg);}
+.desktop-section > .file-icon:nth-child(5){grid-column:1;grid-row:3;justify-self:end;align-self:end;transform:rotate(-1deg);}
+.desktop-section > .file-icon:nth-child(6){grid-column:3;grid-row:1;justify-self:start;align-self:center;transform:rotate(1deg);}
+.desktop-section > .file-icon:nth-child(7){grid-column:4;grid-row:3;justify-self:center;align-self:start;transform:rotate(-1.5deg);}
+.desktop-section > .file-icon:nth-child(8){grid-column:2;grid-row:2;justify-self:start;align-self:end;transform:rotate(1deg);}
+.desktop-section > .file-icon:nth-child(9){grid-column:2;grid-row:1;justify-self:center;align-self:start;transform:rotate(-1deg);}
+
+.bottom-nav{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:40;
+  background:rgba(255,255,255,.92);border:2px solid;border-color:var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
+  border-radius:14px;padding:12px 18px;display:none;align-items:center;gap:12px;box-shadow:0 -4px 12px rgba(0,0,0,.25);}
+.fixed-window.fullscreen .bottom-nav{display:flex;}
+
+.nav-btn{font-family:inherit;font-weight:bold;cursor:pointer;border:none;transition:all .2s;}
+.nav-btn.me{background:var(--nav-me);color:#fff;border-radius:50%;width:58px;height:58px;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:2px 2px 5px rgba(0,0,0,.3);}
+.nav-btn.other{background:var(--nav-other);color:var(--nav-other-text);border-radius:8px;padding:14px 20px;font-size:14px;box-shadow:1px 1px 3px rgba(0,0,0,.2);}
+.nav-btn.other.active{background:var(--nav-selected);color:#fff;}
+.nav-btn:hover{transform:translateY(-2px);}
+
+.popup-overlay{position:fixed;inset:0;z-index:50;display:none;align-items:flex-start;justify-content:center;}
+.popup-overlay.show{display:flex;}
+.popup-window{position:absolute;top:14px;left:2%;width:96%;height:calc(100% - 110px);
+  background:var(--win-bg);border:2px solid;border-color:var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
+  box-shadow:4px 4px 0 rgba(0,0,0,.5);display:flex;flex-direction:column;}
+.popup-body{flex:1;background:#fff;margin:6px;border:2px solid;border-color:var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
+  overflow-y:auto;padding:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+.popup-body .big-icon{font-size:90px;margin-bottom:20px;filter:drop-shadow(3px 3px 4px rgba(0,0,0,.3));}
+.popup-body h2{font-size:24px;color:#000080;border:none;margin-bottom:15px;}
+.popup-body p{font-size:15px;line-height:1.8;max-width:700px;color:#333;}
+.popup-body .preview-box{margin-top:20px;border:3px solid #fff;box-shadow:4px 4px 0 #000,8px 8px 0 #ff0080;background:#f7f7f7;padding:20px;max-width:80%;}
+#popupDefault{width:100%;display:flex;flex-direction:column;align-items:center;}
+.popup-body.project-view{justify-content:flex-start;padding:12px 20px;}
+.news-project{width:100%;text-align:left;}
+.news-project[hidden],#popupDefault[hidden]{display:none;}
+.video-stage{position:relative;width:min(100%,760px);height:min(calc(100vh - 220px),520px);margin:0 auto;display:flex;align-items:center;justify-content:center;}
+.video-thumbnail{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;line-height:0;}
+.video-thumbnail img{display:block;width:100%;height:100%;object-fit:contain;}
+.video-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:72px;height:72px;border:3px solid #fff;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;font-size:30px;line-height:66px;text-align:center;padding-left:5px;text-shadow:1px 1px 2px #000;box-shadow:0 2px 8px rgba(0,0,0,.45);}
+.video-thumbnail:hover .video-play{background:rgba(0,0,128,.9);}
+.news-project-copy{max-width:760px;margin:0 auto;}
+.news-project-copy h2{margin-bottom:20px;text-align:left;line-height:1.35;}
+.showup-video-project .news-project-copy h2{font-style:italic;}
+.news-project-copy h3{margin:20px 0 8px;color:#000080;line-height:1.4;}
+.news-project-copy p{max-width:none;margin-bottom:14px;}
+.vibe-video-stage{height:auto;aspect-ratio:16 / 9;max-height:min(calc(100vh - 220px),520px);}
+.vibe-project-copy h3{color:#000;font-weight:bold;}
+.popup-body.school-view{display:block;overflow-y:auto;padding:18px;text-align:left;}
+.school-project{width:100%;max-width:1000px;margin:0 auto;text-align:left;}
+.school-browser{width:100%;margin:0 auto 22px;overflow:hidden;border:1px solid #d9dce1;border-radius:16px;background:#faf9f7;box-shadow:0 3px 12px rgba(60,64,67,.18);}
+.chrome-navigation{display:flex;align-items:center;gap:12px;min-height:58px;padding:0 16px;background:#faf9f7;}
+.chrome-nav-controls,.chrome-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.chrome-nav-control,.chrome-action{display:grid;place-items:center;width:32px;height:32px;color:#44484d;font-size:22px;line-height:1;}
+.chrome-nav-control.muted{color:#a7aaad;}
+.chrome-address{display:flex;align-items:center;gap:12px;flex:1;min-width:0;height:42px;padding:0 16px;border:1px solid #e0e2e5;border-radius:24px;background:#eeede9;color:#4b5055;font-size:15px;}
+.chrome-site-indicator{width:10px;height:10px;flex-shrink:0;border-radius:50%;background:#34a853;}
+.chrome-address-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.chrome-action{width:30px;font-size:19px;}
+.chrome-profile{display:grid;place-items:center;width:30px;height:30px;flex-shrink:0;border-radius:50%;background:#9a43c9;color:#fff;font-size:14px;}
+.chrome-bookmarks{display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-bottom:1px solid #d9dce1;background:#faf9f7;overflow:hidden;}
+.chrome-bookmark{flex-shrink:0;padding:5px 10px;border-radius:12px;background:#f0eef2;color:#55515c;font-size:12px;font-weight:bold;white-space:nowrap;}
+.chrome-bookmark:nth-of-type(2){background:#e8f0fe;color:#315b9d;}
+.chrome-bookmark:nth-of-type(3){background:#e6f4ea;color:#39734a;}
+.chrome-bookmark:nth-of-type(4){background:#fce8e6;color:#a44842;}
+.chrome-bookmarks-more{margin-left:auto;color:#5f6368;font-size:12px;white-space:nowrap;}
+.school-hero{position:relative;display:block;width:100%;overflow:hidden;line-height:0;}
+.school-hero img{display:block;width:100%;height:auto;max-width:100%;}
+.school-hero-label{position:absolute;right:12px;bottom:12px;padding:8px 12px;background:rgba(0,0,0,.78);color:#fff;font-size:12px;font-weight:bold;}
+.school-project h2{display:block;margin:0 0 18px;border:0;padding:0;color:#174a9b;font-size:26px;font-style:italic;line-height:1.3;}
+.school-project h3{margin:18px 0 8px;font-size:16px;line-height:1.45;}
+.school-project p{max-width:none;margin-bottom:14px;font-size:15px;line-height:1.6;text-align:left;}
+.popup-body.heat-view{display:block;overflow:hidden;padding:14px;}
+.heat-project{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:20px;width:100%;height:100%;min-height:0;text-align:left;}
+.heat-project[hidden]{display:none;}
+.heat-pdf-column{display:flex;flex-direction:column;min-width:0;min-height:0;gap:10px;}
+.heat-pdf-link{display:block;flex:1;min-height:0;border:2px solid;border-color:var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);background:#777;cursor:pointer;}
+.heat-pdf-link iframe{display:block;width:100%;height:100%;border:0;pointer-events:none;background:#fff;}
+.heat-download{align-self:center;color:#000080;font-size:14px;font-weight:bold;text-decoration:underline;}
+.heat-project-copy{min-width:0;min-height:0;overflow-y:auto;padding:8px 14px 14px 2px;text-align:left;}
+.heat-project-copy h2{margin:0 0 14px;border:0;padding:0;color:#174a9b;font-size:23px;font-style:italic;line-height:1.35;}
+.heat-project-copy h3{margin:16px 0 6px;font-size:15px;line-height:1.45;}
+.heat-project-copy p{max-width:none;margin-bottom:10px;font-size:14px;line-height:1.55;text-align:left;}
+.heat-chart{margin:18px 0 22px;}
+.heat-chart img{display:block;width:100%;height:auto;}
+.heat-chart figcaption{margin-top:8px;color:#333;font-size:13px;line-height:1.5;}
+.popup-body.intern-view{display:block;overflow:hidden;padding:18px;}
+.intern-outcome-project{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;width:100%;height:100%;min-height:0;text-align:left;}
+.intern-outcome-project[hidden]{display:none;}
+.intern-role{display:flex;align-items:center;justify-content:center;min-width:0;padding:24px;border-right:1px solid #ccc;}
+.intern-role h2{max-width:440px;margin:0;border:0;padding:0;color:#174a9b;font-size:23px;font-style:italic;line-height:1.45;}
+.intern-outcomes{display:flex;flex-direction:column;justify-content:center;gap:14px;min-width:0;min-height:0;overflow-y:auto;padding:14px 18px;}
+.intern-outcome-link{display:flex;align-items:center;gap:16px;min-height:78px;padding:12px 18px;border:2px solid;border-color:var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);background:#e8e8e8;color:#111;text-decoration:none;}
+.intern-outcome-link:hover{background:#dce8f8;color:#000080;}
+.intern-outcome-icon{flex:0 0 42px;font-size:34px;line-height:1;text-align:center;}
+.intern-outcome-icon.wechat-icon{position:relative;display:grid;place-items:center;width:42px;height:34px;border-radius:10px;background:#07c160;color:#fff;font-size:20px;font-weight:bold;}
+.intern-outcome-icon.wechat-icon::after{position:absolute;bottom:-4px;left:5px;width:0;height:0;border-top:5px solid #07c160;border-right:5px solid transparent;content:"";}
+.intern-outcome-label{font-size:16px;font-weight:bold;}
+.popup-body.dictionary-view{display:block;overflow:hidden;padding:14px;}
+.dictionary-project{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:22px;width:100%;height:100%;min-height:0;text-align:left;}
+.dictionary-project[hidden]{display:none;}
+.dictionary-gallery{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-width:0;min-height:0;padding:12px;background:#f1eee6;border:2px solid;border-color:var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);}
+.dictionary-image-button{display:flex;flex:1;align-items:center;justify-content:center;width:100%;min-height:0;padding:0;border:0;background:transparent;cursor:zoom-in;overflow:hidden;}
+.dictionary-image-button img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;box-shadow:2px 2px 5px rgba(0,0,0,.25);}
+.dictionary-gallery-controls{display:flex;align-items:center;justify-content:center;gap:14px;}
+.dictionary-gallery-controls button,.lightbox-control{display:flex;align-items:center;justify-content:center;width:40px;height:36px;border:2px solid;border-color:var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);background:#d6d6d6;color:#111;font:700 25px/1 Tahoma,sans-serif;cursor:pointer;}
+.dictionary-gallery-controls button:active,.lightbox-control:active{border-color:var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);}
+.dictionary-counter{min-width:44px;text-align:center;font-weight:bold;font-variant-numeric:tabular-nums;color:#333;}
+.dictionary-copy{min-width:0;min-height:0;overflow-y:auto;padding:14px 18px 16px 4px;text-align:left;}
+.dictionary-copy h2{margin:0 0 22px;border:0;border-bottom:1px solid #ccc;padding:0 0 12px;color:#174a9b;font-size:23px;font-style:italic;line-height:1.35;}
+.dictionary-copy h3{margin:22px 0 8px;font-size:15px;line-height:1.45;}
+.dictionary-copy p{max-width:none;margin-bottom:12px;font-size:14px;line-height:1.65;text-align:left;}
+.image-lightbox{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.9);}
+.image-lightbox.show{display:flex;}
+.image-lightbox[hidden]{display:none;}
+.image-lightbox img{display:block;max-width:96vw;max-height:94vh;width:auto;height:auto;object-fit:contain;box-shadow:0 8px 36px rgba(0,0,0,.65);}
+.lightbox-control{position:absolute;top:50%;z-index:1;transform:translateY(-50%);width:52px;height:58px;border:1px solid rgba(255,255,255,.8);background:rgba(25,25,25,.75);color:#fff;font-size:34px;}
+.lightbox-control.previous{left:18px;}
+.lightbox-control.next{right:18px;}
+.lightbox-close{position:absolute;top:16px;right:18px;z-index:2;width:44px;height:44px;font-size:28px;}
+@media(max-width:768px){.popup-body{padding:18px;}.video-play{width:58px;height:58px;line-height:52px;font-size:24px;}}
+@media(max-width:768px){
+  .popup-body.school-view{padding:10px;}
+  .school-browser{margin-bottom:16px;border-radius:12px;}
+  .chrome-navigation{gap:6px;min-height:48px;padding:0 8px;}
+  .chrome-nav-controls{gap:2px;}
+  .chrome-nav-control{width:28px;height:30px;font-size:20px;}
+  .chrome-actions{display:none;}
+  .chrome-address{gap:8px;height:34px;padding:0 10px;font-size:11px;}
+  .chrome-bookmarks{gap:5px;height:34px;padding:0 8px;}
+  .chrome-bookmark{padding:4px 7px;font-size:10px;}
+  .chrome-bookmarks-more{font-size:10px;}
+  .school-project h2{font-size:21px;}
+  .school-project p{font-size:14px;}
+  .popup-body.heat-view{padding:10px;}
+  .heat-project{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(170px,38vh) minmax(0,1fr);gap:10px;}
+  .heat-project-copy{padding:6px 8px 12px;}
+  .heat-project-copy h2{font-size:20px;}
+  .heat-project-copy p{font-size:13px;}
+  .popup-body.intern-view{padding:10px;}
+  .intern-outcome-project{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px;}
+  .intern-role{justify-content:flex-start;padding:12px 8px;border-right:0;border-bottom:1px solid #ccc;}
+  .intern-role h2{font-size:18px;}
+  .intern-outcomes{justify-content:flex-start;gap:8px;padding:8px;}
+  .intern-outcome-link{min-height:62px;padding:8px 12px;}
+  .intern-outcome-icon{flex-basis:36px;font-size:30px;}
+  .intern-outcome-icon.wechat-icon{flex-basis:36px;width:36px;height:30px;font-size:18px;}
+  .popup-body.dictionary-view{padding:10px;}
+  .dictionary-project{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,40vh) minmax(0,1fr);gap:10px;}
+  .dictionary-gallery{padding:8px;gap:6px;}
+  .dictionary-copy{padding:8px 10px 12px;}
+  .dictionary-copy h2{font-size:20px;}
+  .lightbox-control.previous{left:8px;}
+  .lightbox-control.next{right:8px;}
+}
+
+.window-body::-webkit-scrollbar{width:18px;}
+.window-body::-webkit-scrollbar-track{background:#dfdfdf;border-left:1px solid #999;}
+.window-body::-webkit-scrollbar-thumb{background:var(--win-bg);border:2px solid;border-color:var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);}
+.window-body::-webkit-scrollbar-button{background:var(--win-bg);border:2px solid;border-color:var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);height:18px;}
+.fixed-window.fullscreen .window-body::-webkit-scrollbar-track{background:transparent;border:none;}
+.fixed-window.fullscreen .window-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.3);border:none;border-radius:9px;}
+.fixed-window.fullscreen .window-body::-webkit-scrollbar-button{display:none;}
+.fixed-window.fullscreen .window-body{scrollbar-width:none;}
+.fixed-window.fullscreen .window-body::-webkit-scrollbar{display:none;width:0;height:0;}
+
+@media(max-width:768px){.fixed-window{width:95%;height:90vh;}.deco-note{font-size:10px;padding:4px 8px;}.me-photo{bottom:-18px;left:-14px;width:140px;height:140px;}.startup-name{font-size:52px;}.content-section{padding:20px;min-height:50vh;}.desktop-section{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));grid-template-rows:none;gap:20px 14px;padding:24px 24px 24px;}.desktop-section > .file-icon:nth-child(n){grid-column:auto;grid-row:auto;justify-self:stretch;align-self:auto;width:100%;transform:none;}.bottom-nav{position:relative;left:auto;bottom:auto;transform:none;grid-column:1/-1;justify-self:center;margin-top:8px;max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:center;gap:6px;padding:8px;}.nav-btn.other{padding:8px 8px;font-size:11px;}.nav-btn.me{width:40px;height:40px;font-size:11px;}}
+</style>
+</head>
+<body>
+<div class="startup-screen" aria-hidden="true"><div class="startup-name">Alita<br>Hwang</div></div>
+<div class="star" style="top:15%;left:8%;font-size:20px;">✨</div>
+<div class="star" style="top:40%;right:12%;font-size:15px;animation-delay:.5s;">✨</div>
+<div class="star" style="bottom:25%;left:10%;font-size:25px;animation-delay:1s;">✨</div>
+
+<div class="deco-note deco-top-left" id="deco1">Alita's portfolio- Me</div>
+<div class="deco-note deco-bottom-right" id="deco3">Huang Gengjing Alita</div>
+
+<div class="fixed-window" id="mainWindow">
+  <div class="title-bar"><span>📁 Alita_Hwang_Portfolio - Windows Explorer</span>
+    <div class="title-bar-controls"><button>_</button><button>□</button><button>×</button></div></div>
+  <div class="menu-bar"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+
+  <div class="window-body" id="scrollArea">
+    <section class="content-section">
+      <span class="section-icon">🎓</span><h1>Alita Hwang</h1><h2>EDUCATION BACKGROUND</h2>
+      <p><strong>Bachelor of Communication | Data and Media Concentration</strong></p>
+      <p><strong>Hong Kong Baptist University</strong> | Sep 2025 – Now</p>
+      <p><strong>Key Courses:</strong> JOUR4046 Integrated Data-driven Storytelling | JOUR3177 Advanced New and Feature Writing(ENG) | COMP3115 Exploratory Data Analysis and Visualization | COMP2865 Fundamental of Data Analysis and Management (by Python& SQL) | JOUR2077 Chinese News Reporting and Writing</p>
+      <p><strong>Academic Performance:</strong> <span class="highlight">CGPA 3.79</span></p>
+    </section>
+    <section class="content-section"><span class="section-icon">💻</span><h2>SKILLSET</h2>
+      <h3>Software:</h3><p>PS, CapCut, Tableau, Excel, Python</p>
+      <h3>Language proficiency:</h3><p>IELTS 6.5</p></section>
+    <section class="content-section"><span class="section-icon">🏢</span><h2>INTERNSHIP</h2>
+      <p><strong>Cangnan County Media Convergence Center</strong> | Cub Reporter</p>
+      <p><strong>Time:</strong> May 2025 – July 2025</p><hr style="border:1px inset #ccc;margin:20px 0;">
+      <ul>
+        <li><strong>Wechat Official Account article writing:</strong> Wrote 1 article related to the summer experiences of Gaokao graduates in 2025, and finally published in the Wechat Official Account. Analyzed popular topics' popularity and likes on mainland social media, Douyin& Xiaohongshu, to deciding the story angle. Gaining first-hand sources through interviews, then select the interesting and new information. Adjusting the headline, language style, the structure and the photo according to the reading habits of Wechat Official Account's viewers to make the article more readable.</li>
+        <li><strong>News reporting and writing:</strong> Finished 3 pieces of local-social-related broadcast news. Gained first-hand information through field interviews and contacting experts. Selected important images that showing direct relationships or contribute to news narrative with the news topic, do edition, write the TV news script, including the voice-over, to link different information conveyed through the images, and finally, producing a broadcast news within 2 minutes.</li>
+      </ul></section>
+    
+    <!-- 🔑 修改：使用 button 觸發 JS 強制下載 -->
+    <section class="content-section" style="text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;">
+      <span class="section-icon">📄</span><h2>RESUME</h2>
+      <a class="resume-btn" href="./Huang%20Gengjing_CV.docx" download="Huang Gengjing_CV.docx">| | Resume | |</a>
+      <p style="font-style:italic;color:#666;margin-top:10px;">*Click and gain my resume~</p>
+      <div style="margin-top:40px;color:#999;font-size:12px;">↓ Scroll down to enter Desktop ↓</div>
+    </section>
+
+    <section class="desktop-section" id="desktopSection">
+      <div class="file-icon" data-cat="news" data-title="TV Hard News_Flyingdisc" data-type="video" data-desc="Hong Kong college students facing problem in building flying disc teams."><span class="icon-wrap">🎬</span><span class="name">TV Hard News_Flyingdisc</span></div>
+      <div class="file-icon" data-cat="news" data-title="Data News_Heat" data-type="pdf" data-desc="Hong Kong temperature and heart disease data news project."><span class="icon-wrap">📄</span><span class="name">Data News_Heat</span></div>
+      <div class="file-icon" data-cat="news" data-title="Christian_Schools.html" data-type="christian" data-desc="Well-rounded Development in Christian Schools."><span class="icon-wrap">🌐</span><span class="name">Christian_Schools.html</span></div>
+      <div class="file-icon" data-cat="design" data-title="Film Poster" data-type="image" data-desc="Judgement Day: The Hidden Elite and The Burning Underclass."><span class="icon-wrap">🖼️</span><span class="name">Film Poster</span></div>
+      <div class="file-icon" data-cat="design" data-title="Layout Design_Dictionary" data-type="dictionary" data-desc="Viva Hong Kong: A Visual Dictionary."><span class="icon-wrap">🖼️</span><span class="name">Layout Design_Dictionary</span></div>
+      <div class="file-icon" data-cat="showup" data-title="Documentary_Heading Shenzhen" data-type="video" data-desc="Hong Kongers heading to Shenzhen impacts catering industry in North District."><span class="icon-wrap">🎬</span><span class="name">Documentary_Heading Shenzhen</span></div>
+      <div class="file-icon" data-cat="showup" data-title="Old Residential Buildings in Hong Kong.html" data-type="html" data-desc="Old Residential Buildings in Hong Kong."><span class="icon-wrap">🌐</span><span class="name">Old Residential Buildings in Hong Kong.html</span></div>
+      <div class="file-icon" data-cat="intern" data-title="Media Convergence Center_Cub Reporter" data-type="video" data-desc="Media Convergence Center internship video outcomes."><span class="icon-wrap">🎬</span><span class="name">Media Convergence Center_Cub Reporter</span></div>
+      <div class="file-icon" data-cat="news" data-title="Vibe Knowledge_Less Happy Hong Kong" data-type="video" data-desc="Less Happy Hong Kong data video project."><span class="icon-wrap">🎬</span><span class="name">Vibe Knowledge_Less Happy Hong Kong</span></div>
+
+      <div class="bottom-nav">
+        <button class="nav-btn me" id="meBtn">ME</button>
+        <button class="nav-btn other" data-filter="news">News</button>
+        <button class="nav-btn other" data-filter="design">Design</button>
+        <button class="nav-btn other" data-filter="showup">Showup</button>
+        <button class="nav-btn other" data-filter="intern">Intern</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="status-bar">
+    <span class="status-bar-field">Alita's portfolio- Me</span>
+    <span class="status-bar-field">ME News Design Showup Intern</span>
+    <span class="status-bar-field">Huang Gengjing Alita</span>
+  </div>
+  <img class="me-photo" id="deco2" src="./me_图/me1-cutout.png" alt="Me portrait, image 1 of 3">
+</div>
+
+<div class="popup-overlay" id="popupOverlay">
+  <div class="popup-window">
+    <div class="title-bar"><span id="popupTitle">File Preview</span>
+      <div class="title-bar-controls"><button id="popupClose">×</button></div></div>
+    <div class="popup-body">
+      <div id="popupDefault">
+        <div class="big-icon" id="popupIcon">📄</div>
+        <h2 id="popupName">file</h2>
+        <p id="popupDesc"></p>
+        <div class="preview-box" id="popupPreview" style="display:none;">
+          <p style="color:#888;">[ 此處放置對應檔案的預覽圖片／內容 ]</p>
+        </div>
+      </div>
+      <article class="news-project" id="newsProject" hidden>
+        <div class="video-stage">
+          <a class="video-thumbnail" href="https://www.youtube.com/watch?si=TsE1NNy0Ju-YM22f&amp;v=lSZq7hjVHuE&amp;feature=youtu.be" target="_blank" rel="noopener noreferrer" aria-label="Play TV Hard News_Flyingdisc on YouTube">
+            <img src="./tvhardnews.jpg" alt="TV Hard News_Flyingdisc video thumbnail">
+            <span class="video-play" aria-hidden="true">▶</span>
+          </a>
+        </div>
+        <div class="news-project-copy">
+          <h2>Hong Kong college students facing problem in building flying disc teams</h2>
+          <h3>· Topic &amp; Angle Selection: Raise topic from contradiction</h3>
+          <p>The topic direction came from daily communication and was raised by me. We found there is one endless loop within the development of universities’ flying disc teams in Hong Kong: they lack a training ground for preparing a big competition, but for using universities’ facilities, they must achieve a place in a big competition and build a team first.</p>
+          <h3>· Filming &amp; Script Writing: Information goes first</h3>
+          <p>Before the first filming, we watched international flying disc competitions for considering what images we could shoot. Then, we wrote a draft script, marking down what images we may film. Besides, we also designed several questions for gaining more basic information about their situation or the whole school team building system from the interviewee.</p>
+          <p>After the interview, we did fact-check work and dug into the interviewee’s answer. Based on the interviewee’s words, we decided which aspects we should search for more information. As searching work had done, more questions came to us, and we tried to contact with more students in the flying disc team to discover answers from different angles and variate the scenes.</p>
+          <p>The second script was done before the second filming and interview. In this version, the structure of the whole news story was clear enough. We marked some things need to be added in final TV news, including which photos or screen shots to be shown and what scenes should be shot in which angle. We also left space for the additional interview.</p>
+          <p>Finally finishing all the filming and interview work, we did the last revision for our script and start editing. We use CapCut for editing.</p>
+          <h3>· My Role: I take the role of raising the topic, filming and editing.</h3>
+        </div>
+      </article>
+      <article class="news-project showup-video-project" id="shenzhenProject" hidden>
+        <div class="video-stage">
+          <a class="video-thumbnail" href="https://www.youtube.com/watch?v=OWj_BfhFTfs" target="_blank" rel="noopener noreferrer" aria-label="Play Documentary_Heading Shenzhen on YouTube">
+            <img src="./shenzhen.png" alt="Documentary preview: Hong Kong people shopping in Shenzhen">
+            <span class="video-play" aria-hidden="true">▶</span>
+          </a>
+        </div>
+        <div class="news-project-copy">
+          <h2>Hong Kongers heading to Shenzhen impacts catering industry in North District</h2>
+          <h3>· My Role: Take part in idea raising, script writing, interview and editing.</h3>
+        </div>
+      </article>
+      <article class="news-project vibe-project" id="vibeProject" hidden>
+        <div class="video-stage vibe-video-stage">
+          <a class="video-thumbnail" href="https://youtu.be/3t-Q5dKgd9g?si=gA5jLMg_V09AKF_Y" target="_blank" rel="noopener noreferrer" aria-label="Play Less Happy Hong Kong on YouTube">
+            <img src="./vibe%20Knowledge.png" alt="Less Happy Hong Kong happiness ranking data visualization">
+            <span class="video-play" aria-hidden="true">▶</span>
+          </a>
+        </div>
+        <div class="news-project-copy vibe-project-copy">
+          <h2>Less Happy Hong Kong</h2>
+          <h3>Storytelling rationale:</h3>
+          <p>I decided to generate a data video for two reasons: firstly, the charts I created does not look such fancy or complex and they have a lot of things to explain; secondly, there are real world events that could be added in my video, providing a good condition for me to creating a more immersive data video.</p>
+          <p>I started with comparing Hong Kong and other two regions – Singapore and Taiwan.</p>
+          <p>Geographically, these three regions are close and in island; culturally, these three regions are all affected by the Chinese culture. Besides, Hong Kong and Singapore are very similar both in economics and city-development.</p>
+          <p>As similar regions, Hong Kong shows a gap in happiness rank compared with the other two regions, and I think it is a good hook for the video to analyze the reasons and extent the elements that affect the happiness score. Moreover, this hook is localized.</p>
+          <p>For the end part, I want to provide a more comprehensive view of Asia, and showing where is Hong Kong situated. This can make the view of “Less Happy Hong Kong” more valid.</p>
+          <p>Assistied by AI.</p>
+        </div>
+      </article>
+      <article class="school-project" id="schoolProject" hidden>
+        <div class="school-browser">
+          <div class="chrome-navigation" aria-hidden="true">
+            <div class="chrome-nav-controls"><span class="chrome-nav-control">‹</span><span class="chrome-nav-control muted">›</span><span class="chrome-nav-control">⟳</span><span class="chrome-nav-control">⌂</span></div>
+            <div class="chrome-address"><span class="chrome-site-indicator"></span><span class="chrome-address-text">datastory.hkbu.edu.hk/tp_society/christianity/</span></div>
+            <div class="chrome-actions"><span class="chrome-action">⌕</span><span class="chrome-action">☆</span><span class="chrome-action">♧</span><span class="chrome-action">⇩</span><span class="chrome-profile">J</span><span class="chrome-action">⋮</span></div>
+          </div>
+          <div class="chrome-bookmarks" aria-hidden="true"><span class="chrome-bookmark">HKBU DataStory</span><span class="chrome-bookmark">Portfolio</span><span class="chrome-bookmark">Projects</span><span class="chrome-bookmark">News</span><span class="chrome-bookmarks-more">Other bookmarks</span></div>
+          <a class="school-hero" href="https://datastory.hkbu.edu.hk/tp_society/christianity/" target="_blank" rel="noopener noreferrer" aria-label="Open Well-rounded Development in Christian Schools website">
+            <img src="./christian.png" alt="Illustration of a student entering a Christian school">
+            <span class="school-hero-label">OPEN PROJECT ↗</span>
+          </a>
+        </div>
+        <h2>Well-rounded Development in Christian Schools</h2>
+        <h3>· Highlights:</h3>
+        <p>1/ The making of the flow chart. Using the flowchart to create a timeline that includes the most important information about the development of Christian School in Hong Kong, making complex history information simplification and visualisation.</p>
+        <p>2/ The news content part. Looking through and summarising the interviews. I lead the summarisation part with a citation from OECD, starting from a general concept, and then deep down into different student groups and wrote more detailed and specific situations we observed.</p>
+        <h3>· My Role: I take part in the topic raising, writing and flow chart producing process.</h3>
+      </article>
+      <article class="school-project" id="oldBuildingProject" hidden>
+        <div class="school-browser">
+          <div class="chrome-navigation" aria-hidden="true">
+            <div class="chrome-nav-controls"><span class="chrome-nav-control">‹</span><span class="chrome-nav-control muted">›</span><span class="chrome-nav-control">⟳</span><span class="chrome-nav-control">⌂</span></div>
+            <div class="chrome-address"><span class="chrome-site-indicator"></span><span class="chrome-address-text">datastory.hkbu.edu.hk/tp_society/residence/</span></div>
+            <div class="chrome-actions"><span class="chrome-action">⌕</span><span class="chrome-action">☆</span><span class="chrome-action">♧</span><span class="chrome-action">⇩</span><span class="chrome-profile">J</span><span class="chrome-action">⋮</span></div>
+          </div>
+          <div class="chrome-bookmarks" aria-hidden="true"><span class="chrome-bookmark">HKBU DataStory</span><span class="chrome-bookmark">Portfolio</span><span class="chrome-bookmark">Projects</span><span class="chrome-bookmark">Showup</span><span class="chrome-bookmarks-more">Other bookmarks</span></div>
+          <a class="school-hero" href="https://datastory.hkbu.edu.hk/tp_society/residence/" target="_blank" rel="noopener noreferrer" aria-label="Open Old Residential Buildings in Hong Kong website">
+            <img src="./oldbuilding.png" alt="Old Residential Buildings in Hong Kong project preview">
+            <span class="school-hero-label">OPEN PROJECT ↗</span>
+          </a>
+        </div>
+        <h2>Old Residential Buildings in Hong Kong</h2>
+        <h3>· My Role: Take part in writing, data collection and chart producing part.</h3>
+      </article>
+      <article class="heat-project" id="heatProject" hidden>
+        <div class="heat-pdf-column">
+          <a class="heat-pdf-link" href="./High%20temper.pdf" download="Data News_Heat.pdf" aria-label="Download the complete Data News_Heat PDF">
+            <iframe src="./High%20temper.pdf#page=1&amp;toolbar=0&amp;navpanes=0" title="First page of Data News_Heat PDF"></iframe>
+          </a>
+          <a class="heat-download" href="./High%20temper.pdf" download="Data News_Heat.pdf">Download full PDF</a>
+        </div>
+        <section class="heat-project-copy">
+          <h2>53 very hot days and 54 hot nights: Hong Kong’s warming trend raises health risks</h2>
+          <h3>· Highlights:</h3>
+          <p>1/ Data Collection and Cleaning. I collected the raw data of heart disease from the government and created a table including both temperature and the amount of heart disease cases in Hong Kong.</p>
+          <p>2/ Charts Choose and Make: I produced the two charts by using Tableau.</p>
+          <p>I uploaded the daily highest temperature table gained from the official website onto Tableau, and selected scatter plot for showing the frequency of very hot days. Besides, I used different color to highlight those very hot days and created a horizontal line as a dividing line.</p>
+          <p>To show the increasing tendency of temperature and heart disease cases in HK, I used the line chart, which also helped in the analyzation toward the relationship between these two factors.</p>
+          <h3>· My Role: I take part in the topic raising, writing and charts producing process.</h3>
+          <figure class="heat-chart">
+            <img src="./高温_图/高温1.png" alt="Scatter chart of daily highest temperatures in 2025, highlighting very hot days">
+            <figcaption>Scatter chart created by Tableau<br>-shows the highest temperature each day in year 2025; highlights the very hot days; creates a horizontal line to inform</figcaption>
+          </figure>
+          <figure class="heat-chart">
+            <img src="./高温_图/高温2.png" alt="Line chart showing the relationship between temperature and heart disease">
+            <figcaption>Line chart created by Tableau<br>-shows the relationship between temperature and heart disease.</figcaption>
+          </figure>
+        </section>
+      </article>
+      <article class="intern-outcome-project" id="internProject" hidden>
+        <section class="intern-role">
+          <h2>My Role: Take part in script writing, interview and video editing.</h2>
+        </section>
+        <nav class="intern-outcomes" aria-label="Video outcomes">
+          <a class="intern-outcome-link" href="https://mp.weixin.qq.com/s/7Sapj0WWOVLbs7d8ttV4kg" target="_blank" rel="noopener noreferrer" aria-label="Open Outcome 1 WeChat Official Account">
+            <span class="intern-outcome-icon wechat-icon" aria-hidden="true">微</span><span class="intern-outcome-label">Outcome1</span>
+          </a>
+          <a class="intern-outcome-link" href="https://app.tmuyun.com/webDetails/news?id=15722055&amp;tenantId=74&amp;uid=6848cc43f34e163a96d9f30f" target="_blank" rel="noopener noreferrer" aria-label="Open Outcome 2 video">
+            <span class="intern-outcome-icon" aria-hidden="true">🎬</span><span class="intern-outcome-label">Outcome2</span>
+          </a>
+          <a class="intern-outcome-link" href="https://app.tmuyun.com/webDetails/news?id=15802446&amp;tenantId=74&amp;uid=6848cc43f34e163a96d9f30f" target="_blank" rel="noopener noreferrer" aria-label="Open Outcome 3 video">
+            <span class="intern-outcome-icon" aria-hidden="true">🎬</span><span class="intern-outcome-label">Outcome3</span>
+          </a>
+          <a class="intern-outcome-link" href="https://app.tmuyun.com/webDetails/news?id=15880739&amp;tenantId=74&amp;uid=6848cc43f34e163a96d9f30f" target="_blank" rel="noopener noreferrer" aria-label="Open Outcome 4 video">
+            <span class="intern-outcome-icon" aria-hidden="true">🎬</span><span class="intern-outcome-label">Outcome4</span>
+          </a>
+        </nav>
+      </article>
+      <article class="dictionary-project" id="dictionaryProject" hidden>
+        <section class="dictionary-gallery" aria-label="Project images">
+          <button class="dictionary-image-button" id="dictionaryImageButton" type="button" aria-label="Enlarge project image">
+            <img id="dictionaryImage" src="./港物字典_图/1_副本.jpg" alt="Layout Design_Dictionary image 1">
+          </button>
+          <div class="dictionary-gallery-controls">
+            <button type="button" id="dictionaryPrevious" aria-label="Previous image">‹</button>
+            <span class="dictionary-counter" id="dictionaryCounter" aria-live="polite">1 / 5</span>
+            <button type="button" id="dictionaryNext" aria-label="Next image">›</button>
+          </div>
+        </section>
+        <section class="dictionary-copy">
+          <h2>Viva Hong Kong: A Visual Dictionary</h2>
+          <h3>· Topic &amp; Angle Selection: Care the society</h3>
+          <p>This cultural topic was inspired from a news article. Then I studied further and gained more basic information about the traditional Chinese character, and realised it is a typical representation of traditional Chinese culture. For the idea of combination different characters, it came from other artists’ calligraphy work.</p>
+          <h3>· Layout Design: Make it clear and beautiful</h3>
+          <p>Classification is a must; it helps the content read in a more organised and clear manner.</p>
+          <p>How to classify? I wanted to create things that are close to the public’s daily life, so this art dictionary is classified by different scenes of life, like transportation.</p>
+          <p>For the specific content, I wanted it to be both creative and functional, so I took the design logic of dictionary as a reference — providing one character’s meaning but wrote the process and idea of my design.</p>
+          <p>Under the scenes of life classification, different characters are categorised into their respective phrases, therefore, I designed a column, which showing the whole phrase, at the left-hand side.</p>
+          <p>How were the main content designed? I used illustrations to help with designing the specific content of the inside pages. At the top of each page, I listed three different typefaces; in the central part, I showed the creative character accompanied by simple illustrations; at the bottom, a detailed explanation of the design and the meaning of the character is showed.</p>
+          <p>I aligned the top and bottom text margins. The creative characters were hand-written, for making the design more interesting and funnier.</p>
+          <h3>· My Role: The whole work is done by myself independently.</h3>
+        </section>
+      </article>
+      <article class="dictionary-project film-project" id="filmProject" hidden>
+        <section class="dictionary-gallery" aria-label="Film poster images">
+          <button class="dictionary-image-button" id="filmImageButton" type="button" aria-label="Enlarge film poster image">
+            <img id="filmImage" src="./film_图/burning1.jpg" alt="Film Poster image 1">
+          </button>
+          <div class="dictionary-gallery-controls">
+            <button type="button" id="filmPrevious" aria-label="Previous film poster image">‹</button>
+            <span class="dictionary-counter" id="filmCounter" aria-live="polite">1 / 2</span>
+            <button type="button" id="filmNext" aria-label="Next film poster image">›</button>
+          </div>
+        </section>
+        <section class="dictionary-copy">
+          <h2>Judgement Day: The Hidden Elite and The Burning Underclass</h2>
+        </section>
+      </article>
+    </div>
+  </div>
+</div>
+
+<div class="image-lightbox" id="dictionaryLightbox" role="dialog" aria-modal="true" aria-label="Enlarged project image" aria-hidden="true" hidden>
+  <button class="lightbox-control lightbox-close" id="dictionaryLightboxClose" type="button" aria-label="Close enlarged image">×</button>
+  <button class="lightbox-control previous" id="dictionaryLightboxPrevious" type="button" aria-label="Previous image">‹</button>
+  <img id="dictionaryLightboxImage" src="./港物字典_图/1_副本.jpg" alt="Layout Design_Dictionary image 1">
+  <button class="lightbox-control next" id="dictionaryLightboxNext" type="button" aria-label="Next image">›</button>
+</div>
+
+<script>
+const scrollArea=document.getElementById('scrollArea');
+const mainWindow=document.getElementById('mainWindow');
+const desktopSection=document.getElementById('desktopSection');
+const decos=[document.getElementById('deco1'),document.getElementById('deco2'),document.getElementById('deco3')];
+const meImage=document.getElementById('deco2');
+const meImageFiles=['me1-cutout.png','me2-cutout.png','me3-cutout.png'];
+const meTilt=Math.random()<0.5?-7:7;
+meImage.style.setProperty('--me-tilt',`${meTilt}deg`);
+const fileIcons=document.querySelectorAll('.file-icon');
+const navOthers=document.querySelectorAll('.nav-btn.other');
+const meBtn=document.getElementById('meBtn');
+const popupOverlay=document.getElementById('popupOverlay');
+const iconMap={pdf:'📄',html:'🌐',video:'🎬',audio:'🎵',image:'🖼️',tableau:'📊',doc:'📄'};
+const dictionaryImageFiles=['1_副本.jpg','2_副本.jpg','3_副本.jpg','4_副本.jpg','5_副本.jpg'];
+const filmImageFiles=['burning1.jpg','burning2.png'];
+const dictionaryProject=document.getElementById('dictionaryProject');
+const filmProject=document.getElementById('filmProject');
+const heatProject=document.getElementById('heatProject');
+const dictionaryLightbox=document.getElementById('dictionaryLightbox');
+let dictionaryImageIndex=0;
+let filmImageIndex=0;
+let activeImageGallery='dictionary';
+let imageLightboxReturnFocus=document.getElementById('dictionaryImageButton');
+
+function showDictionaryImage(index){
+  dictionaryImageIndex=(index+dictionaryImageFiles.length)%dictionaryImageFiles.length;
+  const imagePath=`./港物字典_图/${dictionaryImageFiles[dictionaryImageIndex]}`;
+  const imageAlt=`Layout Design_Dictionary image ${dictionaryImageIndex+1}`;
+  document.getElementById('dictionaryImage').src=imagePath;
+  document.getElementById('dictionaryImage').alt=imageAlt;
+  document.getElementById('dictionaryLightboxImage').src=imagePath;
+  document.getElementById('dictionaryLightboxImage').alt=imageAlt;
+  document.getElementById('dictionaryCounter').textContent=`${dictionaryImageIndex+1} / ${dictionaryImageFiles.length}`;
+}
+
+function showFilmImage(index){
+  filmImageIndex=(index+filmImageFiles.length)%filmImageFiles.length;
+  const imagePath=`./film_图/${filmImageFiles[filmImageIndex]}`;
+  const imageAlt=`Film Poster image ${filmImageIndex+1}`;
+  document.getElementById('filmImage').src=imagePath;
+  document.getElementById('filmImage').alt=imageAlt;
+  document.getElementById('dictionaryLightboxImage').src=imagePath;
+  document.getElementById('dictionaryLightboxImage').alt=imageAlt;
+  document.getElementById('filmCounter').textContent=`${filmImageIndex+1} / ${filmImageFiles.length}`;
+}
+
+function openDictionaryLightbox(){
+  activeImageGallery='dictionary';
+  showDictionaryImage(dictionaryImageIndex);
+  imageLightboxReturnFocus=document.getElementById('dictionaryImageButton');
+  dictionaryLightbox.hidden=false;
+  dictionaryLightbox.classList.add('show');
+  dictionaryLightbox.setAttribute('aria-hidden','false');
+  document.getElementById('dictionaryLightboxClose').focus();
+}
+
+function openFilmLightbox(){
+  activeImageGallery='film';
+  showFilmImage(filmImageIndex);
+  imageLightboxReturnFocus=document.getElementById('filmImageButton');
+  dictionaryLightbox.hidden=false;
+  dictionaryLightbox.classList.add('show');
+  dictionaryLightbox.setAttribute('aria-hidden','false');
+  document.getElementById('dictionaryLightboxClose').focus();
+}
+
+function closeDictionaryLightbox(){
+  dictionaryLightbox.classList.remove('show');
+  dictionaryLightbox.hidden=true;
+  dictionaryLightbox.setAttribute('aria-hidden','true');
+  imageLightboxReturnFocus.focus();
+}
+
+function showActiveGalleryImage(index){
+  if(activeImageGallery==='film')showFilmImage(index);
+  else showDictionaryImage(index);
+}
+
+function getActiveGalleryIndex(){
+  return activeImageGallery==='film'?filmImageIndex:dictionaryImageIndex;
+}
+
+document.getElementById('dictionaryPrevious').addEventListener('click',()=>showDictionaryImage(dictionaryImageIndex-1));
+document.getElementById('dictionaryNext').addEventListener('click',()=>showDictionaryImage(dictionaryImageIndex+1));
+document.getElementById('dictionaryImageButton').addEventListener('click',openDictionaryLightbox);
+document.getElementById('filmPrevious').addEventListener('click',()=>showFilmImage(filmImageIndex-1));
+document.getElementById('filmNext').addEventListener('click',()=>showFilmImage(filmImageIndex+1));
+document.getElementById('filmImageButton').addEventListener('click',openFilmLightbox);
+document.getElementById('dictionaryLightboxPrevious').addEventListener('click',()=>showActiveGalleryImage(getActiveGalleryIndex()-1));
+document.getElementById('dictionaryLightboxNext').addEventListener('click',()=>showActiveGalleryImage(getActiveGalleryIndex()+1));
+document.getElementById('dictionaryLightboxClose').addEventListener('click',closeDictionaryLightbox);
+dictionaryLightbox.addEventListener('click',event=>{if(event.target===dictionaryLightbox)closeDictionaryLightbox();});
+
+document.addEventListener('keydown',event=>{
+  if(!popupOverlay.classList.contains('show')||dictionaryProject.hidden&&filmProject.hidden)return;
+  if(event.key==='Escape'&&dictionaryLightbox.classList.contains('show')){
+    closeDictionaryLightbox();
+  }else if(event.key==='ArrowLeft'){
+    event.preventDefault();
+    showActiveGalleryImage(getActiveGalleryIndex()-1);
+  }else if(event.key==='ArrowRight'){
+    event.preventDefault();
+    showActiveGalleryImage(getActiveGalleryIndex()+1);
+  }
+});
+
+scrollArea.addEventListener('scroll',()=>{
+  const d=desktopSection.getBoundingClientRect();
+  const s=scrollArea.getBoundingClientRect();
+  const desktopStart=scrollArea.scrollTop+d.top-s.top;
+  const imageIndex=Math.min(Math.floor(scrollArea.scrollTop/Math.max(desktopStart,1)*meImageFiles.length),meImageFiles.length-1);
+  meImage.src=`./me_图/${meImageFiles[imageIndex]}`;
+  meImage.alt=`Me portrait, image ${imageIndex+1} of ${meImageFiles.length}`;
+  if(d.top<=s.top+50){
+    mainWindow.classList.add('fullscreen');
+    decos.forEach(el=>el.classList.add('hidden'));
+  }else{
+    mainWindow.classList.remove('fullscreen');
+    decos.forEach(el=>el.classList.remove('hidden'));
+  }
+});
+
+let selected=null;
+fileIcons.forEach(ic=>{
+  ic.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(ic.classList.contains('selected')){ openPopup(ic); }
+    else{
+      fileIcons.forEach(f=>f.classList.remove('selected'));
+      ic.classList.add('selected'); selected=ic;
+    }
+  });
+});
+desktopSection.addEventListener('click',e=>{
+  if(e.target===desktopSection||e.target.closest('.desktop-section')===e.target){
+    fileIcons.forEach(f=>f.classList.remove('selected'));
+  }
+});
+
+navOthers.forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const isActive=btn.classList.contains('active');
+    navOthers.forEach(b=>b.classList.remove('active'));
+    if(isActive){ fileIcons.forEach(f=>f.classList.remove('hide')); }
+    else{
+      btn.classList.add('active');
+      const cat=btn.dataset.filter;
+      fileIcons.forEach(f=>f.classList.toggle('hide',f.dataset.cat!==cat));
+    }
+    fileIcons.forEach(f=>f.classList.remove('selected'));
+  });
+});
+
+meBtn.addEventListener('click',()=>{
+  popupOverlay.classList.remove('show');
+  scrollArea.scrollTo({top:0,behavior:'smooth'});
+});
+
+function openPopup(ic){
+  const t=ic.dataset.title, type=ic.dataset.type, desc=ic.dataset.desc;
+  const isFlyingDisc=t==='TV Hard News_Flyingdisc';
+  const isShenzhenDoc=t==='Documentary_Heading Shenzhen';
+  const isVibeVideo=t==='Vibe Knowledge_Less Happy Hong Kong';
+  const isFilmPoster=t==='Film Poster';
+  const isDictionary=t==='Layout Design_Dictionary';
+  const isChristian=t==='Christian_Schools.html';
+  const isOldBuilding=t==='Old Residential Buildings in Hong Kong.html';
+  const isHeatProject=t==='Data News_Heat';
+  const isInternVideo=t==='Media Convergence Center_Cub Reporter';
+  document.querySelector('.popup-body').classList.toggle('project-view',isFlyingDisc||isShenzhenDoc||isVibeVideo);
+  document.querySelector('.popup-body').classList.toggle('dictionary-view',isDictionary||isFilmPoster);
+  document.querySelector('.popup-body').classList.toggle('school-view',isChristian||isOldBuilding);
+  document.querySelector('.popup-body').classList.toggle('heat-view',isHeatProject);
+  document.querySelector('.popup-body').classList.toggle('intern-view',isInternVideo);
+  document.getElementById('popupDefault').hidden=isFlyingDisc||isShenzhenDoc||isVibeVideo||isFilmPoster||isDictionary||isChristian||isOldBuilding||isHeatProject||isInternVideo;
+  document.getElementById('newsProject').hidden=!isFlyingDisc;
+  document.getElementById('shenzhenProject').hidden=!isShenzhenDoc;
+  document.getElementById('vibeProject').hidden=!isVibeVideo;
+  dictionaryProject.hidden=!isDictionary;
+  filmProject.hidden=!isFilmPoster;
+  document.getElementById('schoolProject').hidden=!isChristian;
+  document.getElementById('oldBuildingProject').hidden=!isOldBuilding;
+  heatProject.hidden=!isHeatProject;
+  document.getElementById('internProject').hidden=!isInternVideo;
+  if(isDictionary){
+    activeImageGallery='dictionary';
+    showDictionaryImage(0);
+  }
+  if(isFilmPoster){
+    activeImageGallery='film';
+    showFilmImage(0);
+  }
+  if(isHeatProject)heatProject.querySelector('.heat-project-copy').scrollTop=0;
+  document.getElementById('popupTitle').textContent=t+' - Preview';
+  document.getElementById('popupIcon').textContent=iconMap[type]||'📄';
+  document.getElementById('popupName').textContent=t;
+  document.getElementById('popupDesc').textContent=desc;
+  document.getElementById('popupPreview').style.display=(type==='image'||type==='tableau')?'block':'none';
+  popupOverlay.classList.add('show');
+}
+document.getElementById('popupClose').addEventListener('click',()=>popupOverlay.classList.remove('show'));
+popupOverlay.addEventListener('click',e=>{if(e.target===popupOverlay)popupOverlay.classList.remove('show');});
+</script>
+</body>
+</html>
